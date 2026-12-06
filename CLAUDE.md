@@ -37,27 +37,39 @@ se verifica contra los demás templates antes de commitear, no sólo contra el q
 No hay build de aplicación ni dev server: son archivos estáticos. Pero **no sirve abrirlos con
 `file://`** (los `fetch` y los XHR de lottie mueren por CORS). Siempre por HTTP:
 
-```bash
-python3 -m http.server 8099 --bind 127.0.0.1 &
-# después: http://localhost:8099/recap-uni/index.html
+```powershell
+python -m http.server 8099 --bind 127.0.0.1
 ```
+
+Dejándolo corriendo, el template queda en `http://localhost:8099/recap-uni/index.html`. Acá el
+ejecutable es **`python`** (3.13, en `C:\Python313`): `python3` no existe como comando — es el alias
+de la Microsoft Store y lo único que hace es ofrecerte instalarlo.
 
 ## Verificar en navegador
 
-Chromium está preinstalado; Playwright no, pero se instala sin bajar navegador:
+Chrome está instalado en esta máquina, así que no hace falta bajar ningún navegador: Playwright lo
+usa con `channel: 'chrome'`. Node es v22 y npm v11.
 
-```bash
+```powershell
 cd <un scratchpad, no el repo>
-npm init -y && PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install playwright
+npm init -y
+$env:PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1; npm install playwright
 ```
 
 ```js
 const browser = await chromium.launch({
-  executablePath: '/opt/pw-browsers/chromium-1194/chrome-linux/chrome',
+  channel: 'chrome',
+  // sin esto, el audio del template tira NotAllowedError en pageerror
+  args: ['--autoplay-policy=no-user-gesture-required'],
 });
-await page.goto('http://localhost:8099/recap-uni/index.html');
-await page.evaluate((d) => window.data(d), payload);   // como CG ADD
-await page.evaluate(() => window.play());              // como CG PLAY
+const page = await browser.newPage({ viewport: { width: 1920, height: 1080 } });
+
+// el payload va en el load, como lo manda CasparCG (ver trampa 1)
+await page.addInitScript((d) => {
+  window.addEventListener('load', () => { window.data(d); window.play(); });
+}, payload);
+
+await page.goto('http://127.0.0.1:8099/recap-uni/index.html');
 ```
 
 Para congelar la imagen y comparar, parar **todas** las animaciones registradas, no sólo la principal
@@ -71,10 +83,18 @@ await page.evaluate((f) => {
 
 Si no te interesa la transición, `await page.route('**/*.png', r => r.abort())` acelera bastante.
 
-`executablePath` tiene que apuntar al build que esté cacheado, y el `playwright` que instales tiene
-que ser el que pide **ese** build: si no coinciden, el launch falla pidiendo bajar navegadores. En
-macOS el cacheado vive en `~/Library/Caches/ms-playwright/chromium-<build>/chrome-mac-arm64/`, y el
-binario se llama `Google Chrome for Testing.app/Contents/MacOS/Google Chrome for Testing`.
+`channel: 'chrome'` esquiva el problema de versiones. Si en cambio querés el Chromium de Playwright,
+el cache de esta máquina es `C:\Users\leone\AppData\Local\ms-playwright\` y hoy tiene
+`chromium-1234` (Chromium 151). Dos cosas que hacen perder tiempo: la carpeta del binario es
+**`chrome-win64`**, no `chrome-win`, y el `playwright` que instales tiene que ser el que pide **ese**
+build — la última versión (1.65.2) pide el 1255 y el launch falla pidiendo bajar navegadores. Si no te
+importa cuál, `npx playwright install chromium` baja el que corresponde.
+
+```js
+executablePath: 'C:/Users/leone/AppData/Local/ms-playwright/chromium-1234/chrome-win64/chrome.exe'
+```
+
+En el JS conviene escribir la ruta con `/`: con `\\` hay que duplicar cada separador.
 
 Para comparar contra el estado anterior **no hace falta `git stash`**: serví la versión de `HEAD` con
 un route, y el working tree queda como está.
@@ -89,6 +109,7 @@ await page.route('**/data.json', (r) =>
 1. **Mandá el payload en el evento `load`, no después.** CasparCG lo manda apenas carga la página. Un
    test que hace `goto()` y *después* `data()` le da al template cientos de milisegundos de ventaja y
    no ejercita la carrera real. Así se escapó que la lista de juegos se perdía en 4 de cada 5 cargas.
+   En Playwright eso es un `addInitScript` que engancha `load`, no un `evaluate` después del `goto`.
 2. **Pedí colores que NO existan en el diseño.** Si mandás el mismo color que ya tiene el bolo, la
    captura se ve perfecta aunque el mecanismo esté muerto. Usá magenta y compará el `fill` computado.
    Así se escapó que ninguno de los 13 bolos recoloreables respondía al payload.
@@ -146,7 +167,9 @@ que la lista no hace nada.
 ## Convenciones a respetar
 
 - **`index.js` está en CRLF.** Varios editores lo pasan a LF al guardar y eso convierte el diff en el
-  archivo entero. Verificalo con `file index.js` antes de commitear.
+  archivo entero. Verificalo con `git ls-files --eol index.js` antes de commitear: la columna `w/`
+  tiene que decir `w/crlf`. (`file` no existe en Windows, y `git ls-files` además te muestra cómo
+  quedó el blob, que es lo que realmente importa.)
 - Los mensajes de commit y los comentarios del código van **en español**, como el resto del repo.
 - Los templates viejos (`recaps/`, `recap/`) se dejan en su lugar hasta que el unificado se estabilice:
   son el plan de rollback.
