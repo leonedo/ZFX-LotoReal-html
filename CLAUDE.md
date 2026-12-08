@@ -152,8 +152,10 @@ Para retocar cómo se ve el gráfico **no hace falta reconstruir nada**: la tabl
 El artefacto es el **zip del Release** de GitHub, no un `rsync`. `.gitattributes` lo recorta con
 `export-ignore`: de 288.5 MB quedan **236.8** (49.4 comprimido). Todo el porqué está en
 **[DEPLOY.md](DEPLOY.md)** — la lista se verificó contra las **43 rutas** que el controlador invoca
-con `CG.Add`, en las **tres ramas** de `leonedo/LotoReal` (`master`, `recap-uni-horarios`,
-`lr-2025`), que está clonado en `../LotoReal`.
+con `CG.Add`, en `leonedo/LotoReal`, que está clonado en `../LotoReal`. Cuando se hizo, el
+controlador tenía tres ramas vivas (`master`, `recap-uni-horarios` y `lr-2025`); en diciembre de
+2026 las dos últimas ya estaban fusionadas en `master` y se borraron, así que hoy las 43 rutas
+salen todas de `master`.
 
 Antes de tocar `.gitattributes`, leé DEPLOY.md: hay cuatro formas de referencia que un grep ingenuo
 no encuentra, y el patrón de `data.all.json` va anclado porque hay **10** archivos con ese nombre y
@@ -177,9 +179,8 @@ que la lista no hace nada.
   `origen-loop.json`). Son la entrega de agosto de 2026 ya deduplicada, no material crudo: sus
   imágenes no están porque las levanta de `recap-uni/images/` y `sequence/full/images/`. El resto de
   esa entrega (`New_aug_2026/`) se borró del árbol; queda en el tag **`entrega-agosto-2026`**
-  (`git show entrega-agosto-2026 --stat`). Ese commit **no es ancestro de `main`** — sin el tag, si
-  se borra la rama `claude/recaps-review-vcdpso` el material se pierde. **Hay que pushear el tag**
-  (`git push origin entrega-agosto-2026`) para que valga fuera de esta máquina.
+  (`git show entrega-agosto-2026 --stat`). Ese commit **no es ancestro de `main`**: el tag es lo
+  único que lo sostiene, y por eso está pusheado. No lo borres del remoto.
 - **`sequence/full/images/` la usa también `recap-uni/`**, no sólo los recaps viejos. Cuando se
   borren `recap/` y `recaps/`, esa carpeta se queda.
 

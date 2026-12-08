@@ -13,16 +13,20 @@ diferencia la saca `.gitattributes` con `export-ignore`.
 
 ## Qué queda afuera, y por qué
 
-Cada línea de `.gitattributes` se verificó contra el repo del controlador (`leonedo/LotoReal`) en
-**sus tres ramas** — `master`, `recap-uni-horarios` y `lr-2025` — no adivinando desde este repo.
+Cada línea de `.gitattributes` se verificó contra el repo del controlador (`leonedo/LotoReal`), no
+adivinando desde este repo. En ese momento el controlador tenía **tres ramas** vivas — `master`,
+`recap-uni-horarios` y `lr-2025` — y se revisaron las tres; en diciembre de 2026 las dos últimas
+quedaron fusionadas en `master` y se borraron, así que lo que entonces estaba repartido hoy vive
+todo en `master`. Donde más abajo se nombra una de esas dos ramas, es para decir de dónde salía el
+dato, no una rama que todavía exista.
 
 | patrón | MB | por qué |
 |---|---:|---|
 | `/acumulado/data.all.json` | 25.7 | Es un Lottie completo pero **huérfano**: no tiene markers, y para que CasparCG lo alcance haría falta un `acumulado/resultado.html` que no existe en ninguna rama. Las otras 9 carpetas sí tienen ese HTML y por eso su `data.all.json` **se queda** |
-| `/sueño-real` | 13.3 | Nombre viejo de Chance Real. Ninguna de las 3 ramas lo invoca. `lr-2025` sí manda datos `sr_bolo*`, pero al recap (`recap/recap_1..5`), no a esta carpeta |
+| `/sueño-real` | 13.3 | Nombre viejo de Chance Real. Ninguna de las 3 ramas lo invocaba. La que era `lr-2025` sí manda datos `sr_bolo*`, pero al recap (`recap/recap_1..5`), no a esta carpeta |
 | `/lt-chance/loop_old.json` | 7.1 | Copia de referencia de la entrega de marzo; la que se usa es `lt-chance/loop.json` |
 | `/tools` | 3.9 | El build del recap unificado y sus dos JSON de entrada. Corre en la máquina de desarrollo; lo que sale de ahí es `recap-uni/` |
-| `/recap/recap_5.bk.json` | 0.9 | Backup con 50 referencias a imágenes inexistentes. **`recap/recap_5.json` sí se usa** (`lr-2025`): lo que se excluye es el `.bk` |
+| `/recap/recap_5.bk.json` | 0.9 | Backup con 50 referencias a imágenes inexistentes. **`recap/recap_5.json` sí se usa** (lo invocaba `lr-2025`, hoy en `master`): lo que se excluye es el `.bk` |
 | `/webcg-devtools.umd.js` | 0.8 | Herramienta de desarrollo; ningún HTML la carga |
 | `/.vscode` | — | Config del editor |
 | `*.md` salvo `/README.md` | — | Documentación. Este archivo también queda afuera: es para quien publica, no para el server |
