@@ -148,7 +148,7 @@
 
   // ------------------------------------------------------------------ composición
 
-  function compose(master, manifest, games) {
+  function compose(master, manifest, games, payload) {
     var byInd = {};
     master.layers.forEach(function (l) { byInd[l.ind] = l; });
 
@@ -161,6 +161,35 @@
         if (layer && layer.ty !== 3) layer.hd = hidden;
       });
     });
+
+    // 1.5. el quinto bolo de Loto Pool.
+    //
+    // Loto Pool pasó de 4 a 5 bolos en diciembre de 2026, pero el controlador 3.5.0 y anteriores
+    // siguen mandando sólo `lp_bolo1`..`lp_bolo4`. Contra esas versiones el quinto bolo tiene que
+    // NO estar: si se deja, sale un bolo vacío al aire. Así el mismo recap sirve a las dos
+    // versiones de la app y no hace falta un segundo template.
+    //
+    // El discriminador es que la clave `lp_bolo5` VENGA en el payload, no que traiga valor: la
+    // presencia dice «este controlador sabe de 5 bolos». Si viene vacía, el bolo se ve vacío, que
+    // es la señal correcta de que el operador no lo cargó, igual que en cualquier otro juego.
+    //
+    // Se puede forzar con ?lp5=1 o ?lp5=0 para probar sin un controlador de cada versión.
+    //
+    // Las filas están ancladas a la izquierda (lp.x es el mismo que el de lotor, que tiene 6
+    // bolos), así que apagarlo deja la fila igual que la de 4 bolos, sin descentrar nada.
+    var bolo5 = manifest.games.lp && manifest.games.lp.bolo5;
+    if (bolo5 && games.indexOf('lp') !== -1) {
+      var forzado = new URLSearchParams(location.search).get('lp5');
+      var conQuinto = forzado !== null
+        ? forzado === '1' || forzado === 'true'
+        : !!(payload && Object.prototype.hasOwnProperty.call(payload, 'lp_bolo5'));
+      bolo5.forEach(function (ind) {
+        var layer = byInd[ind];
+        if (layer && layer.ty !== 3) layer.hd = !conQuinto;
+      });
+      log('Loto Pool va con', conQuinto ? 5 : 4, 'bolos, según',
+        forzado !== null ? 'la URL' : 'el payload');
+    }
 
     // 2. repartir las filas
     var plan = planFor(games);
@@ -283,7 +312,7 @@
 
       return resolveGames(known).then(function (games) {
         // Se respeta el orden que mandó el cliente, tal cual viene.
-        boot(compose(master, manifest, games));
+        boot(compose(master, manifest, games, pending));
       });
     }).catch(function (err) {
       // Si algo falla acá y no se arranca nada, `anim` nunca existe, animPromise nunca resuelve y

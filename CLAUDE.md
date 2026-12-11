@@ -22,7 +22,7 @@ La lista de qué se normaliza está en el [README](README.md#normalizar-una-entr
 
 El MCP `cue-lottie-editor` cubre renombres, clases de color, markers y audio. Lo que **no** cubre, y
 hay que hacer a mano, es fusionar dos comps en un solo JSON: el diseñador entrega los bolos y el fondo
-por separado y en `loto-pool/` conviven los tres archivos (`data.json` = bolos, `loop.json` = fondo,
+por separado y en `loto-pool/` y `loto-pool-5/` conviven los tres archivos (`data.json` = bolos, `loop.json` = fondo,
 `data.all.json` = los dos juntos). Tampoco deja escribir el `cm` crudo de un marker, y el del loop
 necesita el prefijo `name:` — ver abajo.
 
@@ -197,6 +197,15 @@ que la lista no hace nada.
 - Los mensajes de commit y los comentarios del código van **en español**, como el resto del repo.
 - Los templates viejos (`recaps/`, `recap/`) se dejan en su lugar hasta que el unificado se estabilice:
   son el plan de rollback.
+- **`loto-pool/` es el lower de 4 bolos y `loto-pool-5/` el de 5. Los dos están vivos.** Loto Pool
+  pasó a 5 bolos en diciembre de 2026 con una entrega nueva del diseñador, pero el arte cambió: la
+  tarjeta va de blanca a azul y el paso entre bolos baja de 213,7 a 197 px para que entren los cinco
+  en el mismo ancho. O sea que **4 bolos en el arte de 5 quedan descentrados ~96 px a la izquierda**,
+  y no alcanza con esconder el quinto. Por eso son dos carpetas: la app instalada (3.5.0) sigue
+  pidiendo `loto-pool/` y tiene que ver exactamente lo que veía; sólo la 3.7.0 pide `loto-pool-5/`.
+  `loto-pool/` **no es código muerto** y no se borra hasta que no quede ninguna instalación vieja,
+  aunque `master` del controlador ya no lo invoque. El recap es el caso opuesto: es uno solo y
+  decide por el payload — ver el [README de recap-uni](recap-uni/README.md).
 - Las dos entradas del build del recap unificado viven en `tools/` (`origen-recap-master.json` y
   `origen-loop.json`). Son la entrega de agosto de 2026 ya deduplicada, no material crudo: sus
   imágenes no están porque las levanta de `recap-uni/images/` y `sequence/full/images/`. El resto de

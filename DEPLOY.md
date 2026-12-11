@@ -38,7 +38,7 @@ sin uso actual.
 
 `.DS_Store` no figura: nunca estuvo trackeado, así que jamás entró al zip.
 
-## Las 43 rutas que el controlador invoca
+## Las 45 rutas que el controlador invoca
 
 Unión de las tres ramas. **Esta es la fuente de verdad**: si un archivo no está acá ni lo pide
 alguno de estos HTML, es candidato a excluirse.
@@ -58,8 +58,13 @@ alguno de estos HTML, es candidato a excluirse.
 | `loto-pool/index` | `recap/CR-RR-LP` ⚠️ | `recaps/LP-LotoR` |
 | `loto-pool/resultado` | `recap/CR-RR-LP-LotoR` ⚠️ | `slates/countdown` ⚠️ |
 | `loto-real/index` | `recap/recap_1` | `slates/Slate` |
-| `loto-real/resultado` | `recap/recap_2` |  |
-| `lt-chance/index` | `recap/recap_3` |  |
+| `loto-real/resultado` | `recap/recap_2` | `loto-pool-5/index` |
+| `lt-chance/index` | `recap/recap_3` | `loto-pool-5/resultado` |
+
+`loto-pool/index` y `loto-pool/resultado` ya **no** salen de `master`: desde que Loto Pool pasó a 5
+bolos, `master` pide `loto-pool-5/`. Están en la lista igual porque **las pide la app instalada**
+(3.5.0), que es la que está corriendo en la sala, y tienen que seguir viajando en el zip hasta que
+no quede ninguna instalación vieja. Un grep sobre `master` no las encuentra: no las borres por eso.
 
 ⚠️ = el controlador la invoca pero **no resuelve**. Son bugs preexistentes del controlador o del
 repo, no del deploy:
@@ -73,7 +78,7 @@ repo, no del deploy:
 
 ## Antes de agregar una línea a `.gitattributes`
 
-1. Comprobá que ninguna de las 43 rutas lo cargue, ni directa ni indirectamente (un HTML puede pedir
+1. Comprobá que ninguna de las 45 rutas lo cargue, ni directa ni indirectamente (un HTML puede pedir
    un JSON, y ese JSON pedir imágenes por ruta relativa).
 2. `git check-attr export-ignore -- <ruta>` para confirmar que el patrón matchea lo que creés — y
    que **no** matchea de más.

@@ -287,13 +287,14 @@ const clonarQuintoBoloLP = () => {
     c.ks.p.k = [round(val(cuarto.ks.p, 0, 0) + PASO_BOLO), val(cuarto.ks.p, 1, 0), 0];
   });
   // el número, el brillo y la línea cuelgan del bolo, no del control
+  const clones = [quinto.ind];
   for (const hijo of hijos) {
-    clonar(hijo, (c) => {
+    clones.push(clonar(hijo, (c) => {
       c.parent = quinto.ind;
       c.nm = `${hijo.nm} (clonado del 4)`;
-    });
+    }).ind);
   }
-  return 1 + hijos.length;
+  return clones.sort((a, b) => a - b);
 };
 
 const clonadas = clonarQuintoBoloLP();
@@ -366,6 +367,13 @@ for (const game of GAMES) {
     layers: owned.map((l) => l.ind).sort((a, b) => a - b),
   };
 }
+
+// El quinto bolo de Loto Pool es opcional: el controlador 3.5.0 y anteriores mandan solo
+// `lp_bolo1`..`lp_bolo4`, y contra esas versiones el bolo tiene que no estar. recap-layout.js
+// lo decide por el payload, y para eso necesita saber que capas son. Las filas del recap estan
+// ancladas a la izquierda (lp.x es el mismo que el de lotor, que tiene 6 bolos), asi que
+// apagarlas deja la fila igual que la de 4 bolos, sin descentrar nada.
+manifest.games.lp.bolo5 = clonadas;
 
 // ---------------------------------------------------------------- 4. manzanitas
 
@@ -514,7 +522,7 @@ for (const g of GAMES) {
 }
 console.log(`  ${'─'.repeat(58)}`);
 console.log(`  ${totalBolos} bolos · ${manzanitas} manzanitas · ${renames.length} clases renombradas`);
-console.log(`  ${clonadas} capas clonadas para el quinto bolo de Loto Pool`);
+console.log(`  ${clonadas.length} capas clonadas para el quinto bolo de Loto Pool: ${clonadas.join(', ')}`);
 console.log(`  track mattes quitados: ${mattesStripped} · capas de audio quitadas: ${audioLayers.length}`);
 console.log(`  textos de maqueta vaciados: ${blanked}`);
 console.log(`  markers: ${doc.markers.map((m) => (m.cm.split('\r')[0])).join(', ')}`);

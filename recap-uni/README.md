@@ -21,7 +21,7 @@ CG 1 STOP 1
 | `fr`    | Tu Fecha Real      |   1   | fijo           |
 | `cr`    | Chance Real        |   5   | **dinámico**   |
 | `rr`    | Repartidera Real   |   1   | **dinámico**   |
-| `lp`    | Loto Pool          |   5   | **dinámico**   |
+| `lp`    | Loto Pool          | 4 o 5 | **dinámico**   |
 | `lotor` | Loto Real          |   6   | fijo           |
 | `ny`    | Nueva Yol Real     |   3   | **dinámico**   |
 | `lr`    | **Lotería** Real   |   3   | fijo           |
@@ -34,7 +34,15 @@ Pega Real quedó afuera: no está en ninguna de las combinaciones que usa el cli
 El quinto bolo de `lp` no viene de la entrega del diseñador: lo sintetiza `tools/build-recap-master.mjs`
 clonando el cuarto, porque Loto Pool pasó de 4 a 5 bolos en diciembre de 2026 y el recap que hay es
 de agosto. Cae a 134 px del cuarto, el mismo paso que usa toda la grilla, así que queda alineado con
-el quinto de Chance Real.
+el quinto de Chance Real. El build deja sus cuatro capas anotadas en `games.lp.bolo5` del manifest.
+
+**Ese quinto bolo es el único que aparece o no según la versión del controlador.** Se muestra si el
+payload trae la clave `lp_bolo5`, y si no, no está. Lo que decide es que la clave **venga**, no que
+traiga valor: su presencia dice «este controlador sabe de 5 bolos». La app 3.5.0 manda sólo
+`lp_bolo1`..`lp_bolo4`, así que contra ella el recap sale de 4 bolos, igual que siempre; la 3.7.0
+manda las cinco. Los otros cuatro bolos no se corren ni un píxel entre un caso y el otro, porque
+las filas están ancladas a la izquierda. Para probar sin un controlador de cada versión,
+`?lp5=1` y `?lp5=0` fuerzan la decisión.
 
 ## El payload
 
