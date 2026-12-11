@@ -44,6 +44,15 @@ manda las cinco. Los otros cuatro bolos no se corren ni un píxel entre un caso 
 las filas están ancladas a la izquierda. Para probar sin un controlador de cada versión,
 `?lp5=1` y `?lp5=0` fuerzan la decisión.
 
+Dos detalles del mecanismo, los dos a propósito. **Las cuatro capas nacen con `hd: true`** en
+`recap-master.json`: componer las enciende, no las apaga. Así el default sin componer es el
+controlador viejo, y el `catch` de `recap-layout.js` —que arranca el maestro por ruta cuando
+algo falla— sale con 4 bolos en vez de con uno vacío. Y como la decisión se toma mirando el
+payload, **con `?games=` en la URL se espera hasta 600 ms a que el payload llegue** antes de
+componer: ese camino resuelve la lista de juegos sin esperar nada, y si no, le gana al payload
+la carrera contra el fetch del maestro y Loto Pool sale de 4 aunque el controlador haya mandado
+el quinto. Con `?lp5=` o sin `lp` entre los juegos no se espera nada.
+
 ## El payload
 
 ```json

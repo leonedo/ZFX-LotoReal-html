@@ -172,15 +172,15 @@ Para retocar cómo se ve el gráfico **no hace falta reconstruir nada**: la tabl
 ## Copiar a los servers
 
 El artefacto es el **zip del Release** de GitHub, no un `rsync`. `.gitattributes` lo recorta con
-`export-ignore`: de 288.5 MB quedan **236.8** (49.4 comprimido). Todo el porqué está en
-**[DEPLOY.md](DEPLOY.md)** — la lista se verificó contra las **43 rutas** que el controlador invoca
+`export-ignore`: de 312 MB quedan **257.6** (50.2 comprimido). Todo el porqué está en
+**[DEPLOY.md](DEPLOY.md)** — la lista se verificó contra las **45 rutas** que el controlador invoca
 con `CG.Add`, en `leonedo/LotoReal`, que está clonado en `../LotoReal`. Cuando se hizo, el
 controlador tenía tres ramas vivas (`master`, `recap-uni-horarios` y `lr-2025`); en diciembre de
-2026 las dos últimas ya estaban fusionadas en `master` y se borraron, así que hoy las 43 rutas
+2026 las dos últimas ya estaban fusionadas en `master` y se borraron, así que hoy las 45 rutas
 salen todas de `master`.
 
 Antes de tocar `.gitattributes`, leé DEPLOY.md: hay cuatro formas de referencia que un grep ingenuo
-no encuentra, y el patrón de `data.all.json` va anclado porque hay **10** archivos con ese nombre y
+no encuentra, y el patrón de `data.all.json` va anclado porque hay **11** archivos con ese nombre y
 sólo sobra uno.
 
 Dos trampas del propio mecanismo: `export-ignore` sólo aplica **al commit que se taggea** (hay que
@@ -233,5 +233,11 @@ No son regresiones; si las tocás, que sea a propósito.
   `LotoReal` v3.3.4): `autoridades/index_4` (sólo hay `index_1..3`) y `recaps/LP` (hay
   `LP-LotoR.html`, no `LP.html`). Si esas dos salidas fallan en aire, es esto y no el template.
 - `crawl/cintillo.html` no usa `index.js` sino su propio motor (`cintillo.js`).
+- El `data.all.json` de `loto-pool/` y el de `loto-pool-5/` traen el marker de loop como
+  `cm: "loop"`, sin el prefijo `name:` que pide `parsePayloadLines` (es la trampa 2 de más
+  arriba). Queda indexado como `markers[undefined]`, así que `resultado.html` no loopea ni
+  anima el `stop`. Los dos archivos son idénticos en esto: la entrega nunca se normalizó en ese
+  punto, y se dejó así a propósito para no cambiarle la salida a una instalación que ya la tiene
+  de esa forma. Si alguna vez se arregla, va en los dos a la vez.
 - Un `UPDATE` que llega después de que la animación principal terminó su tramo de entrada escribe el
   dato pero no se re-renderiza hasta el próximo movimiento. Pasa igual en los recaps viejos.

@@ -8,7 +8,7 @@ del repo ni se copian carpetas a mano.
 2. descomprimir en el server, en la ruta que CasparCG tiene configurada como carpeta de templates
 ```
 
-El zip trae **664 archivos, 236.8 MB** (49.4 MB comprimido). El repo completo son 288.5 MB: la
+El zip trae **669 archivos, 257.6 MB** (50.2 MB comprimido). El repo completo son 312 MB: la
 diferencia la saca `.gitattributes` con `export-ignore`.
 
 ## Qué queda afuera, y por qué

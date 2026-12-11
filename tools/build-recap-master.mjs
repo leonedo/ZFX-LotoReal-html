@@ -276,6 +276,11 @@ const clonarQuintoBoloLP = () => {
   const clonar = (origen, mut) => {
     const copia = structuredClone(origen);
     copia.ind = siguienteInd++;
+    // Nacen apagadas. El quinto bolo es opcional —un controlador 3.5.0 no lo manda— y el
+    // maestro SIN componer se usa tal cual en el catch de recap-layout.js: con las capas
+    // encendidas, ese camino degradado sacaba al aire un bolo vacío. Apagadas por defecto,
+    // componer sólo tiene que encenderlas, y el default coincide con el controlador viejo.
+    copia.hd = true;
     mut(copia);
     layers.splice(layers.indexOf(origen) + 1, 0, copia);
     byInd.set(copia.ind, copia);

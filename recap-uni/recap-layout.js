@@ -63,6 +63,9 @@
   // Es holgado a propósito: lo que normalmente cierra la decisión es el play, no este reloj.
   var FALLBACK_MS = 8000;
 
+  // Espera corta, sólo para el camino de `?games=`: ver esperarPayload().
+  var GRACIA_PAYLOAD_MS = 600;
+
   var MASTER = 'recap-master.json';
 
   // ------------------------------------------------------------------ helpers
@@ -297,6 +300,38 @@
     });
   }
 
+  /**
+   * Le da al payload una última oportunidad corta de llegar antes de componer.
+   *
+   * `?games=` resuelve de forma sincrónica, sin esperar nada: ésa es su gracia. Pero cuántos
+   * bolos tiene Loto Pool se decide por la PRESENCIA de `lp_bolo5` en el payload, y por ese
+   * camino —y sólo por ése— el payload puede no haber llegado todavía cuando se compone: es
+   * una carrera contra el fetch del maestro (821 KB), que con cache caliente gana el fetch y
+   * deja Loto Pool en 4 bolos aunque el controlador haya mandado el quinto. Los otros dos
+   * caminos (el payload y el play) ya implican que el payload está.
+   *
+   * En aire no corre nunca: el controlador manda `juegos` adentro del payload, así que para
+   * cuando se resuelve la lista `pending` ya está puesto.
+   */
+  function esperarPayload(games) {
+    var yaDecidido = pending ||
+      games.indexOf('lp') === -1 ||
+      new URLSearchParams(location.search).get('lp5') !== null;
+    if (yaDecidido) return Promise.resolve();
+
+    return new Promise(function (resolve) {
+      var listo = false;
+      function fin() {
+        if (listo) return;
+        listo = true;
+        onPayload = null;
+        resolve();
+      }
+      onPayload = fin;
+      setTimeout(fin, GRACIA_PAYLOAD_MS);
+    });
+  }
+
   // ------------------------------------------------------------------ arranque
 
   var loaded = Promise.all([
@@ -311,8 +346,10 @@
       var known = manifest.order || DEFAULT_ORDER;
 
       return resolveGames(known).then(function (games) {
-        // Se respeta el orden que mandó el cliente, tal cual viene.
-        boot(compose(master, manifest, games, pending));
+        return esperarPayload(games).then(function () {
+          // Se respeta el orden que mandó el cliente, tal cual viene.
+          boot(compose(master, manifest, games, pending));
+        });
       });
     }).catch(function (err) {
       // Si algo falla acá y no se arranca nada, `anim` nunca existe, animPromise nunca resuelve y
