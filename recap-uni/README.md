@@ -21,7 +21,7 @@ CG 1 STOP 1
 | `fr`    | Tu Fecha Real      |   1   | fijo           |
 | `cr`    | Chance Real        |   5   | **dinámico**   |
 | `rr`    | Repartidera Real   |   1   | **dinámico**   |
-| `lp`    | Loto Pool          |   4   | **dinámico**   |
+| `lp`    | Loto Pool          |   5   | **dinámico**   |
 | `lotor` | Loto Real          |   6   | fijo           |
 | `ny`    | Nueva Yol Real     |   3   | **dinámico**   |
 | `lr`    | **Lotería** Real   |   3   | fijo           |
@@ -30,6 +30,11 @@ CG 1 STOP 1
 > en el proyecto también aparecen como `Logo_LREAL` y `Logo_LOTREAL` respectivamente.
 
 Pega Real quedó afuera: no está en ninguna de las combinaciones que usa el cliente hoy.
+
+El quinto bolo de `lp` no viene de la entrega del diseñador: lo sintetiza `tools/build-recap-master.mjs`
+clonando el cuarto, porque Loto Pool pasó de 4 a 5 bolos en diciembre de 2026 y el recap que hay es
+de agosto. Cae a 134 px del cuarto, el mismo paso que usa toda la grilla, así que queda alineado con
+el quinto de Chance Real.
 
 ## El payload
 

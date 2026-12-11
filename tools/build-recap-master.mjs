@@ -246,6 +246,58 @@ central.ks.p.k = [CENTER[0], CENTER[1], 0];
 central.ks.a.k = [CENTER[0], CENTER[1], 0];
 central.ks.s.k = [round(S * 100), round(S * 100), 100];
 
+// ------------------------------------------------- 2.5 el quinto bolo de Loto Pool
+//
+// Loto Pool pasó de 4 a 5 bolos en diciembre de 2026. El diseñador entregó el lower third nuevo
+// pero no un recap nuevo, así que el quinto bolo se sintetiza acá clonando el cuarto. La fila lo
+// aguanta sin tocar el layout: los bolos de un juego van cada 134 px y Chance Real ya tiene cinco,
+// con el quinto a 333.76 — o sea, justo donde cae éste.
+//
+// Va antes de la sección 3 a propósito: ahí los bolos se numeran por X, así que el clon se bautiza
+// `lp_bolo5` y `color_lp_bolo5` solo, sin ningún caso especial. Si algún día llega una entrega del
+// recap que ya traiga los 5, este bloque se borra entero.
+
+/** Separación entre bolos de una misma fila, medida en la propia entrega. */
+const PASO_BOLO = 134;
+
+const clonarQuintoBoloLP = () => {
+  const control = controls.get('lp');
+  const bolos = layers
+    .filter((l) => l.parent === control.ind && l.ty === 4 && isFlatBall(l))
+    .sort((a, b) => val(a.ks.p, 0, 0) - val(b.ks.p, 0, 0));
+  if (bolos.length !== 4) {
+    die(`Esperaba 4 bolos de Loto Pool para clonar el quinto, encontré ${bolos.length}.`);
+  }
+  const cuarto = bolos[3];
+  const hijos = layers.filter((l) => l.parent === cuarto.ind);
+  let siguienteInd = Math.max(...layers.map((l) => l.ind)) + 1;
+
+  // Cada clon se inserta al lado de su original para que caiga en el mismo z.
+  const clonar = (origen, mut) => {
+    const copia = structuredClone(origen);
+    copia.ind = siguienteInd++;
+    mut(copia);
+    layers.splice(layers.indexOf(origen) + 1, 0, copia);
+    byInd.set(copia.ind, copia);
+    return copia;
+  };
+
+  const quinto = clonar(cuarto, (c) => {
+    c.nm = 'Bolo_5_LOTOPOOL (clonado del 4)';
+    c.ks.p.k = [round(val(cuarto.ks.p, 0, 0) + PASO_BOLO), val(cuarto.ks.p, 1, 0), 0];
+  });
+  // el número, el brillo y la línea cuelgan del bolo, no del control
+  for (const hijo of hijos) {
+    clonar(hijo, (c) => {
+      c.parent = quinto.ind;
+      c.nm = `${hijo.nm} (clonado del 4)`;
+    });
+  }
+  return 1 + hijos.length;
+};
+
+const clonadas = clonarQuintoBoloLP();
+
 // ---------------------------------------------------------------- 3. renombrar textos y colores
 
 let blanked = 0;
@@ -421,7 +473,7 @@ for (const l of layers) {
 }
 
 const totalBolos = GAMES.reduce((n, g) => n + manifest.games[g].bolos, 0);
-const EXPECTED = { fr: 1, cr: 5, rr: 1, lp: 4, lotor: 6, ny: 3, lr: 3 };
+const EXPECTED = { fr: 1, cr: 5, rr: 1, lp: 5, lotor: 6, ny: 3, lr: 3 };
 for (const [g, n] of Object.entries(EXPECTED)) {
   if (manifest.games[g].bolos !== n) {
     die(`El juego "${g}" quedó con ${manifest.games[g].bolos} bolos, se esperaban ${n}.`);
@@ -462,6 +514,7 @@ for (const g of GAMES) {
 }
 console.log(`  ${'─'.repeat(58)}`);
 console.log(`  ${totalBolos} bolos · ${manzanitas} manzanitas · ${renames.length} clases renombradas`);
+console.log(`  ${clonadas} capas clonadas para el quinto bolo de Loto Pool`);
 console.log(`  track mattes quitados: ${mattesStripped} · capas de audio quitadas: ${audioLayers.length}`);
 console.log(`  textos de maqueta vaciados: ${blanked}`);
 console.log(`  markers: ${doc.markers.map((m) => (m.cm.split('\r')[0])).join(', ')}`);

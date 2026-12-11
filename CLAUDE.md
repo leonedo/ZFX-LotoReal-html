@@ -20,6 +20,28 @@ hace falta.
 La lista de qué se normaliza está en el [README](README.md#normalizar-una-entrega-del-diseñador).
 `tools/build-recap-master.mjs` es la versión de ese proceso para el recap unificado.
 
+El MCP `cue-lottie-editor` cubre renombres, clases de color, markers y audio. Lo que **no** cubre, y
+hay que hacer a mano, es fusionar dos comps en un solo JSON: el diseñador entrega los bolos y el fondo
+por separado y en `loto-pool/` conviven los tres archivos (`data.json` = bolos, `loop.json` = fondo,
+`data.all.json` = los dos juntos). Tampoco deja escribir el `cm` crudo de un marker, y el del loop
+necesita el prefijo `name:` — ver abajo.
+
+### Tres cosas que no se ven en un diff y rompen en silencio
+
+1. **`tp` es el enlace real del track matte**, no el orden de las capas: es el `ind` de la capa que
+   hace de matte. Si fusionás dos comps y corrés los `ind` para que no choquen, hay que correr `tp`
+   igual que `parent`. Un grep por `parent` no lo encuentra. Cuando queda mal, la capa apunta a
+   cualquier otra que haya caído en ese `ind` y **desaparece sin ningún error**: sigue en el DOM, con
+   `opacity: 1` y su bounding box entero, sólo que recortada contra algo que no dibuja nada. Así se
+   escapó la tarjeta entera de Loto Pool en el primer merge.
+2. **El marker de loop necesita `name:` al principio del `cm`.** `parsePayloadLines` de `lottie.js`
+   descarta las líneas sin `:`, así que un `cm` que arranca con `loop` y sigue con
+   `loopDelay: 1` devuelve un payload sin `name`, y `index.js` lo indexa como
+   `markers[undefined]`. La primera línea tiene que ser `name:loop`.
+3. **`fFamily` es lo que termina en el `font-family` del SVG**, y es con lo que `index.js` registra la
+   `@font-face`; `fName` es sólo la clave de búsqueda. Las entregas vienen con `fFamily: "Montserrat"`
+   y en el repo va `"Montserrat-SemiBold"`, que no puede colisionar con una Montserrat del sistema.
+
 Corolario al comparar una entrega nueva contra lo que está en producción: **lo de producción suele
 estar mejor**, porque ya pasó por la normalización. Que el archivo nuevo esté "más crudo" no es razón
 para no integrarlo, pero tampoco lo es para reemplazar sin más: hay que mirar qué cambió de verdad en
@@ -183,6 +205,14 @@ que la lista no hace nada.
   único que lo sostiene, y por eso está pusheado. No lo borres del remoto.
 - **`sequence/full/images/` la usa también `recap-uni/`**, no sólo los recaps viejos. Cuando se
   borren `recap/` y `recaps/`, esa carpeta se queda.
+
+- **`sequence/lower/images/` la comparten diez templates** (autoridades, crawl, host, lotería real,
+  loto pool, loto real…). Una entrega nueva de un lower third trae sus propios 51 PNG de la
+  transición: antes de copiarlos, comparalos por hash. En diciembre de 2026, 49 eran idénticos y los
+  otros dos —`img_48` e `img_49`— eran los originales del diseñador, que en el repo están pisados a
+  propósito con una copia de `img_47` y guardados al lado como `img_48.bk.png` e `img_49.bk.png`.
+  Copiarlos le habría cambiado la transición a los diez. Lo único que hay que tocar es el `u` de los
+  assets, que viene en `images/` y va `../sequence/lower/images/`.
 
 ## Cosas rotas conocidas, preexistentes
 
